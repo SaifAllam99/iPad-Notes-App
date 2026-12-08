@@ -293,6 +293,14 @@ input { font: inherit; color: inherit; -webkit-user-select: text; user-select: t
 .sel-btn { width: 38px; height: 38px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; color: var(--text); }
 .sel-btn:active { background: var(--bg-hover); }
 .sel-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.quick-swap {
+  position: absolute; left: calc(var(--sl) + 14px); bottom: calc(var(--sb) + 14px); z-index: 5;
+  width: 56px; height: 56px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+  background: var(--bg-elev); color: var(--text); box-shadow: var(--shadow); border: 1px solid var(--line);
+}
+.quick-swap .ic { width: 27px; height: 27px; }
+.quick-swap.erasing { background: var(--accent); color: #fff; border-color: transparent; }
+.quick-swap:active { transform: scale(0.94); }
 .page-ind { position: absolute; right: calc(var(--sr) + 14px); bottom: calc(var(--sb) + 14px); background: rgba(30, 30, 34, 0.72); color: #fff; font-size: 13px; font-weight: 600; padding: 6px 11px; border-radius: 20px; font-variant-numeric: tabular-nums; }
 
 .audio-panel {

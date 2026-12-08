@@ -28,6 +28,11 @@ pen/highlighter/eraser/lasso/text, color + size strip, microphone). No outside l
 - Text boxes are HTML `contenteditable` elements in a layer that has the same transform as the canvas.
 - `sw.js` caches the app for offline use. Run `node scripts/stamp.mjs` before each publish.
 
+## Apple Pencil limits (web app)
+Web apps can't receive Pencil double-tap, squeeze or barrel roll (only native apps can). The replacement is
+the round quick-switch button at the bottom-left of a note (eraser ⇄ last pen/highlighter), plus keyboard keys:
+P pen, H highlighter, E eraser, L lasso, T text, Space or X to swap, Cmd+Z undo.
+
 ## Tested
 In desktop Chromium (Playwright) at iPad sizes: folders, notes, pen and pressure, highlighter,
 eraser, lasso, text, undo, audio record and playback, PDF, backup, reload persistence, touch scroll,

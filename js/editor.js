@@ -23,10 +23,11 @@ function loadTools() {
     eraser: { mode: 'precise', size: 16 },
     text: { color: PEN_COLORS[0], size: 24 },
     lasso: {},
+    lastWriting: 'pen',
   };
   try {
     const s = JSON.parse(localStorage.getItem('ink-tools') || 'null');
-    if (s) for (const k of Object.keys(def)) def[k] = typeof def[k] === 'object' ? { ...def[k], ...(s[k] || {}) } : (s[k] || def[k]);
+    if (s) for (const k of Object.keys(def)) def[k] = (def[k] && typeof def[k] === 'object') ? { ...def[k], ...(s[k] || {}) } : (s[k] || def[k]);
   } catch (_) { /* use defaults */ }
   return def;
 }
@@ -83,8 +84,10 @@ export async function openEditor(root, noteId, { onClose }) {
   // ----- Body -----
   const boardHost = h('div', { class: 'ed-board' });
   const pageInd = h('button', { class: 'page-ind', onClick: () => board.resetZoom() });
+  const quickBtn = h('button', { class: 'quick-swap', onClick: quickSwap });
+  quickBtn.addEventListener('pointerdown', (e) => e.preventDefault());
   const audioPanel = h('div', { class: 'audio-panel hidden' });
-  const el = h('div', { class: 'editor' }, top, toolbar, h('div', { class: 'ed-body' }, boardHost, pageInd, audioPanel));
+  const el = h('div', { class: 'editor' }, top, toolbar, h('div', { class: 'ed-body' }, boardHost, quickBtn, pageInd, audioPanel));
   root.append(el);
 
   board = new Board(boardHost, doc, {
@@ -104,6 +107,7 @@ export async function openEditor(root, noteId, { onClose }) {
 
   function selectTool(n) {
     tools.current = n;
+    if (n === 'pen' || n === 'highlighter') tools.lastWriting = n;
     board.setTool(toolState(n));
     persistTools();
     renderOpts();
@@ -114,6 +118,20 @@ export async function openEditor(root, noteId, { onClose }) {
     board.setTool(toolState(tools.current));
     persistTools();
     if (rerender) renderOpts();
+  }
+
+  // One-tap switch between the eraser and the last pen/highlighter (web apps can't see Pencil double-tap).
+  function quickSwap() {
+    selectTool(tools.current === 'eraser' ? (tools.lastWriting || 'pen') : 'eraser');
+  }
+
+  function updateQuick() {
+    const erasing = tools.current === 'eraser';
+    const target = erasing ? (tools.lastWriting || 'pen') : 'eraser';
+    quickBtn.replaceChildren(icon(target));
+    quickBtn.classList.toggle('erasing', erasing);
+    quickBtn.title = erasing ? 'Back to ' + TOOL_NAMES[target] : 'Switch to Eraser';
+    quickBtn.setAttribute('aria-label', quickBtn.title);
   }
 
   function persistTools() { localStorage.setItem('ink-tools', JSON.stringify(tools)); }
@@ -137,6 +155,7 @@ export async function openEditor(root, noteId, { onClose }) {
   function renderOpts() {
     const n = tools.current, t = tools[n];
     for (const [k, b] of Object.entries(toolBtns)) b.classList.toggle('on', k === n);
+    updateQuick();
     const parts = [];
     if (n === 'pen' || n === 'highlighter' || n === 'text') {
       const palette = n === 'highlighter' ? HL_COLORS : PEN_COLORS;
@@ -207,7 +226,12 @@ export async function openEditor(root, noteId, { onClose }) {
   const onKey = (e) => {
     if (board.focusedText() || document.activeElement === titleInput) return;
     const mod = e.metaKey || e.ctrlKey;
-    if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) board.redo(); else board.undo(); }
+    if (mod && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) board.redo(); else board.undo(); return; }
+    if (mod || e.altKey) return;
+    const keys = { p: 'pen', h: 'highlighter', e: 'eraser', l: 'lasso', t: 'text' };
+    const k = e.key.toLowerCase();
+    if (keys[k]) { e.preventDefault(); selectTool(keys[k]); }
+    else if (k === ' ' || k === 'x') { e.preventDefault(); quickSwap(); }
   };
   window.addEventListener('keydown', onKey);
 

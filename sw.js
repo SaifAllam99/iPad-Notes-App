@@ -1,5 +1,5 @@
 // Keeps a copy of the app on the device so it opens without internet.
-const VERSION = 'e451d7bbba';
+const VERSION = '53eb33681f';
 const CACHE = 'ink-notes-' + VERSION;
 const ASSETS = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css',
