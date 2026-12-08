@@ -5,6 +5,12 @@ Personal iPad notes app (web app / PWA) for work and study. The user is not tech
 tap-by-tap steps. Layout inspired by Notability (folders sidebar + note grid; top toolbar with
 pen/highlighter/eraser/lasso/text, color + size strip, microphone). No outside libraries, no build step.
 
+## Links
+- Repository: https://github.com/SaifAllam99/iPad-Notes-App
+- App address (GitHub Pages, branch main, folder /root): https://saifallam99.github.io/iPad-Notes-App/
+- To update the app: change files, run `node scripts/stamp.mjs`, commit and push to main. Pages redeploys in about 1 minute,
+  and the iPad shows "A new version is ready → Update" the next time the app is opened.
+
 ## Decisions so far
 - Web app instead of a native app, chosen by the user: it's free and installs from the Home Screen.
   Apple's own PencilKit palette is not available, so the tools are custom.
