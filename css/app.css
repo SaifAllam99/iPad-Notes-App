@@ -20,7 +20,13 @@
   --sb: env(safe-area-inset-bottom, 0px);
   --sl: env(safe-area-inset-left, 0px);
   --sr: env(safe-area-inset-right, 0px);
+  --st-extra: 0px;
   color-scheme: light dark;
+}
+/* iPadOS 26 fades/blurs the strip just under the status bar in Home Screen apps.
+   Leave that strip empty so buttons and titles sit below it. */
+@media (display-mode: standalone) {
+  :root { --st-extra: 26px; }
 }
 @media (prefers-color-scheme: dark) {
   :root {
@@ -79,7 +85,7 @@ input { font: inherit; color: inherit; -webkit-user-select: text; user-select: t
 .sidebar {
   width: 290px; flex: none; background: var(--bg-side); border-right: 1px solid var(--line);
   display: flex; flex-direction: column; overflow-y: auto; -webkit-overflow-scrolling: touch;
-  padding: calc(var(--st) + 10px) 10px calc(var(--sb) + 16px) calc(var(--sl) + 10px);
+  padding: calc(var(--st) + var(--st-extra) + 10px) 10px calc(var(--sb) + 16px) calc(var(--sl) + 10px);
 }
 .sb-head { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 14px 8px; }
 .sb-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 21px; letter-spacing: -0.3px; }
@@ -109,7 +115,7 @@ input { font: inherit; color: inherit; -webkit-user-select: text; user-select: t
 .sb-add:active { background: var(--bg-hover); }
 
 .lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; background: var(--bg); }
-.lib-head { padding: calc(var(--st) + 14px) calc(var(--sr) + 24px) 10px 24px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
+.lib-head { padding: calc(var(--st) + var(--st-extra) + 14px) calc(var(--sr) + 24px) 10px 24px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--line); }
 .lib-head-row { display: flex; align-items: center; gap: 10px; }
 .lib-titles { flex: 1; min-width: 0; }
 .lib-title { margin: 0; font-size: 30px; font-weight: 750; letter-spacing: -0.6px; display: flex; align-items: center; gap: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -231,7 +237,7 @@ input { font: inherit; color: inherit; -webkit-user-select: text; user-select: t
 .editor { height: 100%; display: flex; flex-direction: column; background: var(--board-bg); }
 .ed-top {
   display: flex; align-items: center; gap: 8px; background: var(--bg);
-  padding: calc(var(--st) + 6px) calc(var(--sr) + 10px) 4px calc(var(--sl) + 6px);
+  padding: calc(var(--st) + var(--st-extra) + 6px) calc(var(--sr) + 10px) 4px calc(var(--sl) + 6px);
 }
 .tb-btn { display: inline-flex; align-items: center; gap: 4px; height: 40px; min-width: 40px; padding: 0 8px; border-radius: 10px; color: var(--accent); font-weight: 500; position: relative; justify-content: center; }
 .tb-btn:active, .tb-btn.on { background: var(--accent-soft); }
@@ -269,6 +275,10 @@ input { font: inherit; color: inherit; -webkit-user-select: text; user-select: t
 .size-bar { width: 22px; border-radius: 3px; display: block; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08); }
 .size-ring { border-radius: 50%; border: 2px solid var(--text-2); display: block; }
 .size-a { font-weight: 700; line-height: 1; }
+@media (prefers-color-scheme: dark) {
+  .swatch, .size-dot, .size-bar { box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4); }
+  .size-ring { border-color: #c9c9d2; }
+}
 .segmented { display: flex; background: var(--bg-hover); border-radius: 10px; padding: 3px; }
 .segmented button { padding: 7px 12px; border-radius: 8px; font-size: 14px; font-weight: 600; color: var(--text-2); white-space: nowrap; }
 .segmented button.on { background: var(--bg-elev); color: var(--text); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12); }
