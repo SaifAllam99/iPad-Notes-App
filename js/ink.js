@@ -86,18 +86,35 @@ function buildPen(s) {
   return { poly, dots };
 }
 
-/** Highlighter: an even-width line. */
+/** Highlighter: an even-width band, built as one filled shape (a round dot at each
+ *  point joined by straight bands). Safari's thick-line stroking leaves white gaps
+ *  when Apple Pencil points bunch up, so we don't use ctx.stroke here.
+ *  Every piece winds the same way, so the non-zero fill merges them with no holes. */
 function buildLine(s) {
-  const p = s.pts, n = p.length / 3;
-  const line = new Path2D();
-  line.moveTo(p[0], p[1]);
-  if (n === 1) { line.lineTo(p[0] + 0.01, p[1]); return { line }; }
-  for (let i = 1; i < n - 1; i++) {
+  const p = s.pts, n = p.length / 3, r = s.size / 2;
+  const poly = new Path2D();
+  const minGap = Math.max(0.6, r * 0.2);
+  const dot = (x, y) => { poly.moveTo(x + r, y); poly.arc(x, y, r, 0, Math.PI * 2, false); poly.closePath(); };
+  let px = p[0], py = p[1];
+  dot(px, py);
+  for (let i = 1; i < n; i++) {
     const x = p[i * 3], y = p[i * 3 + 1];
-    line.quadraticCurveTo(x, y, (x + p[i * 3 + 3]) / 2, (y + p[i * 3 + 4]) / 2);
+    const dx = x - px, dy = y - py, d = Math.hypot(dx, dy);
+    if (d < minGap && i < n - 1) continue;
+    if (d > 0.01) {
+      const nx = -dy / d * r, ny = dx / d * r;
+      // corners ordered so the band winds the same way as the dots (positive area)
+      const q = [px + nx, py + ny, x + nx, y + ny, x - nx, y - ny, px - nx, py - ny];
+      let area = 0;
+      for (let k = 0; k < 8; k += 2) area += q[k] * q[(k + 3) % 8] - q[(k + 2) % 8] * q[k + 1];
+      if (area < 0) { poly.moveTo(q[6], q[7]); poly.lineTo(q[4], q[5]); poly.lineTo(q[2], q[3]); poly.lineTo(q[0], q[1]); }
+      else { poly.moveTo(q[0], q[1]); poly.lineTo(q[2], q[3]); poly.lineTo(q[4], q[5]); poly.lineTo(q[6], q[7]); }
+      poly.closePath();
+      dot(x, y);
+    }
+    px = x; py = y;
   }
-  line.lineTo(p[(n - 1) * 3], p[(n - 1) * 3 + 1]);
-  return { line };
+  return { poly };
 }
 
 function getPath(s) {
@@ -111,11 +128,8 @@ export function drawStroke(ctx, s, alpha = 1) {
     ctx.save();
     ctx.globalCompositeOperation = 'multiply';
     ctx.globalAlpha = alpha;
-    ctx.strokeStyle = s.color;
-    ctx.lineWidth = s.size;
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    ctx.stroke(p.line);
+    ctx.fillStyle = s.color;
+    ctx.fill(p.poly, 'nonzero');
     ctx.restore();
   } else {
     ctx.globalAlpha = alpha;
